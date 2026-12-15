@@ -1,7 +1,83 @@
-# Data-205-capstone-project---fall-2026
-repository for capstone project at Montgomery college fall 2026
+# DATA 205: Montgomery County MC311 Service Requests and Crime
 
-Noah Mengesha
+This repository contains a reproducible Python analysis for the DATA 205 final project. It uses the exact two Montgomery County datasets specified in the project:
 
-Project Overview
-Here is where eventually I will put my project description and additional information about the repository
+- **MC311 Service Requests API** — Socrata view `jrcn-in39`: https://data.montgomerycountymd.gov/Government/MC311ServiceRequests-API/jrcn-in39/about_data
+- **Crime** — Socrata dataset `icn6-v9z3`: https://data.montgomerycountymd.gov/Public-Safety/Crime/icn6-v9z3/about_data
+- **Population denominator** — 2024 American Community Survey five-year estimate, detailed table B01003, by ZIP Code Tabulation Area: https://www.census.gov/data/developers/data-sets/acs-5year.html
+
+## Study period
+
+Both county datasets are filtered to January 1, 2017 through December 31, 2025. The code uses the request creation timestamp for MC311 and the occurrence start timestamp for Crime. The common nine-complete-year window avoids comparisons involving partial 2016 or 2026 records.
+
+## Important note about matching the submitted report
+
+The submitted report and presentation use a **November 17, 2026 data snapshot**. The county sources are refreshed, and current API results can differ from that historical snapshot. The notebook includes the rounded report-snapshot values as comparison targets and writes `outputs/report_snapshot_comparison.csv` after each run. It does not replace live calculations with hard-coded report values. Exact numerical reproduction of the November 17 snapshot requires the original raw extracts downloaded on that date; the report itself does not contain those full raw extracts.
+
+The Crime portal explains that records and classifications can be updated as investigations proceed. Therefore, a later run may have revised offense rows or incident classifications.
+
+## Files
+
+- `Montgomery_County_DATA205_Analysis.ipynb` — self-contained Google Colab notebook. The notebook writes the accompanying Python module into the Colab session before running it.
+- `montgomery_county_analysis.py` — complete standalone analysis script.
+- `requirements.txt` — Python dependencies.
+- `.gitignore` — excludes large cached data and generated outputs from GitHub commits.
+
+## Run in Google Colab
+
+1. Upload `Montgomery_County_DATA205_Analysis.ipynb` to Google Colab and open it.
+2. Run the dependency-installation cell.
+3. Run the configuration cell. Enter a Census API key when prompted to enable the population-adjusted ZIP analysis. Press Enter only if you want to skip that section.
+4. Run the remaining cells in order. The first run downloads the filtered county data, which can take time because MC311 contains millions of records.
+5. Review the tables, statistical tests, interpretation file, and figures created under `outputs/`.
+
+The Census Bureau currently requires an API key for ACS API data queries. Request a key at https://api.census.gov/data/key_signup.html. The key is entered through a hidden prompt and is not written into the notebook or source code.
+
+## Run the standalone Python script
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Set the Census API key as an environment variable if you want population-adjusted ZIP analysis:
+
+```bash
+export CENSUS_API_KEY="YOUR_CENSUS_API_KEY"
+```
+
+Run the project:
+
+```bash
+python montgomery_county_analysis.py
+```
+
+To force a fresh download rather than use cached Parquet files:
+
+```bash
+python montgomery_county_analysis.py --refresh
+```
+
+To skip the optional Kaplan-Meier and logistic regression models:
+
+```bash
+python montgomery_county_analysis.py --skip-models
+```
+
+## Analysis included
+
+The workflow includes API ingestion, metadata and field validation, date filtering, duplicate checks, text and ZIP standardization, missing-data checks, resolution-time calculations, descriptive statistics, annual and monthly EDA, department and request-type summaries, crime offense and distinct-incident summaries, SLA calculations, non-parametric tests, ZIP-level Spearman correlations, Census population-adjusted rates, a negative binomial model with population exposure, Kaplan-Meier survival analysis with open requests censored, and logistic regression for on-time closure.
+
+The Kaplan-Meier and logistic models use fixed-seed capped samples for practical execution in Colab. Full-data descriptive statistics and the main descriptive tests are calculated from the complete filtered records. The model sample sizes and random seed are recorded in `outputs/run_metadata.json`.
+
+## Output files
+
+The script creates CSV tables, JSON run metadata and test details, a plain-language `results_interpretation.md`, PNG figures, and cleaned Parquet files under `outputs/`. Raw API extracts are cached under `data_cache/` so later runs in the same environment can reuse them.
+
+Do not commit `data_cache/` or `outputs/` to GitHub unless there is a specific reason to publish those generated files. They can be large and are regenerated by the notebook.
+
+The exported tables also include annual offense-category and district summaries, resolution-time summaries by department, SLA performance by department and year, and department shares with Environmental Protection excluded.
+
+## Verification status
+The revised notebook is not live-run verified. Run all cells in Colab, supply a Census API key for population adjustment, and reconcile exported results with the report and slides before submission. The original November 17 raw snapshot is not included.
