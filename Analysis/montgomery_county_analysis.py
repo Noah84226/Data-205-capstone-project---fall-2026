@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """DATA 205 final project: Montgomery County MC311 Service Requests and Crime.
-Noah Mengesha
+
 This script uses only the two specified Montgomery County datasets:
   * MC311ServiceRequests-API, Socrata view jrcn-in39
   * Crime, Socrata dataset icn6-v9z3
